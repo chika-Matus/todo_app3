@@ -54,6 +54,4 @@ test:
 #
 production:
   <<: *default
-  database: todo_app3_production
-  username: todo_app3
-  password: <%= ENV["TODO_APP3_DATABASE_PASSWORD"] %>
+  url: <%= ENV['DATABASE_URL'] %>
