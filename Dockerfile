@@ -14,9 +14,11 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
-# Install base packages
+# Install base packages including Cloud SQL Proxy
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl default-mysql-client libjemalloc2 libvips && \
+    apt-get install --no-install-recommends -y curl default-mysql-client libjemalloc2 libvips wget && \
+    wget https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.8.1/cloud-sql-proxy.linux.amd64 -O /usr/local/bin/cloud-sql-proxy && \
+    chmod +x /usr/local/bin/cloud-sql-proxy && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Set production environment
@@ -53,8 +55,20 @@ RUN chmod +x bin/* && \
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
 
-
-
+# Create startup script
+RUN echo '#!/bin/bash\n\
+set -e\n\
+\n\
+echo "Starting Cloud SQL Proxy..."\n\
+cloud-sql-proxy --instances=$CLOUDSQL_INSTANCE --port=3306 &\n\
+PROXY_PID=$!\n\
+\n\
+echo "Waiting for Cloud SQL Proxy to be ready..."\n\
+sleep 15\n\
+\n\
+echo "Starting Rails server..."\n\
+exec ./bin/thrust ./bin/rails server -p 8080\n\
+' > /rails/start.sh && chmod +x /rails/start.sh
 
 # Final stage for app image
 FROM base
@@ -73,5 +87,5 @@ USER 1000:1000
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
 # Start server via Thruster by default, this can be overwritten at runtime
-EXPOSE 80
-CMD ["./bin/thrust", "./bin/rails", "server"]
+EXPOSE 8080
+CMD ["/rails/start.sh"]

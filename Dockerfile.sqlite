@@ -1,0 +1,48 @@
+# SQLite用のRails Dockerfile
+FROM ruby:3.4.4-slim
+
+# システム依存関係をインストール
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+    build-essential \
+    sqlite3 \
+    libsqlite3-dev \
+    libyaml-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# 作業ディレクトリを設定
+WORKDIR /app
+
+# Gemfileをコピーして依存関係をインストール
+COPY Gemfile Gemfile.lock ./
+RUN bundle install --jobs 4 --retry 3
+
+# アプリケーションコードをコピー
+COPY . .
+
+# データベースディレクトリを作成
+RUN mkdir -p db
+
+# アセットをプリコンパイル
+RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
+
+# 非rootユーザーを作成
+RUN useradd -m -u 1000 rails && \
+    chown -R rails:rails /app
+USER rails
+
+# ポートを公開
+EXPOSE 8080
+
+# 環境変数を設定
+ENV RAILS_ENV=production
+ENV RAILS_LOG_TO_STDOUT=true
+ENV RAILS_SERVE_STATIC_FILES=true
+
+# 起動スクリプトを作成
+COPY --chown=rails:rails start.sh /app/start.sh
+RUN chmod +x /app/start.sh
+
+# アプリケーションを起動
+CMD ["/app/start.sh"]

@@ -1,0 +1,41 @@
+# 最小限のRails Dockerfile
+FROM ruby:3.4.4-slim
+
+# システム依存関係をインストール
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+    build-essential \
+    default-mysql-client \
+    libmariadb-dev \
+    libyaml-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# 作業ディレクトリを設定
+WORKDIR /app
+
+# Gemfileをコピーして依存関係をインストール
+COPY Gemfile Gemfile.lock ./
+RUN bundle install --jobs 4 --retry 3
+
+# アプリケーションコードをコピー
+COPY . .
+
+# アセットをプリコンパイル
+RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
+
+# 非rootユーザーを作成
+RUN useradd -m -u 1000 rails && \
+    chown -R rails:rails /app
+USER rails
+
+# ポートを公開
+EXPOSE 8080
+
+# 環境変数を設定
+ENV RAILS_ENV=production
+ENV RAILS_LOG_TO_STDOUT=true
+ENV RAILS_SERVE_STATIC_FILES=true
+
+# アプリケーションを起動
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0", "-p", "8080"]
