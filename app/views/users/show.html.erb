@@ -1,0 +1,43 @@
+<div class="profile">
+  <h1>プロフィール</h1>
+  
+  <div class="profile-info">
+    <div class="info-item">
+      <strong>名前:</strong>
+      <%= @user.name %>
+    </div>
+    
+    <div class="info-item">
+      <strong>メールアドレス:</strong>
+      <%= @user.email %>
+    </div>
+    
+    <div class="info-item">
+      <strong>登録日:</strong>
+      <%= @user.created_at.strftime("%Y年%m月%d日") %>
+    </div>
+  </div>
+  
+  <div class="profile-stats">
+    <h2>TODO統計</h2>
+    <div class="stats-grid">
+      <div class="stat">
+        <span class="stat-number"><%= @user.todos.count %></span>
+        <span class="stat-label">総数</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number"><%= @user.todos.pending.count %></span>
+        <span class="stat-label">未完了</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number"><%= @user.todos.completed.count %></span>
+        <span class="stat-label">完了</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="profile-actions">
+    <%= link_to "プロフィールを編集", edit_profile_path, class: "btn btn-outline" %>
+    <%= link_to "マイTODO", todos_path, class: "btn btn-primary" %>
+  </div>
+</div>

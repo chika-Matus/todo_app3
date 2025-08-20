@@ -1,0 +1,41 @@
+<div class="hero">
+  <h1>Todo App へようこそ</h1>
+  <p>シンプルで使いやすいTODO管理アプリです</p>
+  
+  <% unless logged_in? %>
+    <div class="hero-actions">
+      <%= link_to "新規登録", signup_path, class: "btn btn-primary btn-lg" %>
+      <%= link_to "ログイン", login_path, class: "btn btn-outline btn-lg" %>
+    </div>
+  <% end %>
+</div>
+
+<% if logged_in? %>
+  <div class="dashboard">
+    <h2>最近のTODO</h2>
+    <% if @todos.any? %>
+      <div class="todo-list">
+        <% @todos.each do |todo| %>
+          <div class="todo-item <%= 'completed' if todo.completed %>">
+            <h3><%= todo.title %></h3>
+            <% if todo.description.present? %>
+              <p><%= todo.description %></p>
+            <% end %>
+            <div class="todo-meta">
+              <span class="status">
+                <%= todo.completed ? "完了" : "未完了" %>
+              </span>
+              <span class="date">
+                <%= todo.created_at.strftime("%Y年%m月%d日") %>
+              </span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <%= link_to "すべてのTODOを見る", todos_path, class: "btn btn-primary" %>
+    <% else %>
+      <p>まだTODOがありません。</p>
+      <%= link_to "新しいTODOを作成", new_todo_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,54 @@
+<div class="todos-header">
+  <h1>マイTODO</h1>
+  <%= link_to "新しいTODO", new_todo_path, class: "btn btn-primary" %>
+</div>
+
+<% if @todos.any? %>
+  <div class="todos-stats">
+    <div class="stat">
+      <span class="stat-number"><%= @todos.count %></span>
+      <span class="stat-label">総数</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number"><%= @todos.pending.count %></span>
+      <span class="stat-label">未完了</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number"><%= @todos.completed.count %></span>
+      <span class="stat-label">完了</span>
+    </div>
+  </div>
+
+  <div class="todo-list">
+    <% @todos.each do |todo| %>
+      <div class="todo-item <%= 'completed' if todo.completed %>">
+        <div class="todo-content">
+          <h3><%= todo.title %></h3>
+          <% if todo.description.present? %>
+            <p><%= todo.description %></p>
+          <% end %>
+          <div class="todo-meta">
+            <span class="status">
+              <%= todo.completed ? "完了" : "未完了" %>
+            </span>
+            <span class="date">
+              <%= todo.created_at.strftime("%Y年%m月%d日") %>
+            </span>
+          </div>
+        </div>
+        <div class="todo-actions">
+          <%= link_to "詳細", todo_path(todo), class: "btn btn-sm btn-outline" %>
+          <%= link_to "編集", edit_todo_path(todo), class: "btn btn-sm btn-outline" %>
+          <%= button_to "削除", todo_path(todo), method: :delete, 
+                        class: "btn btn-sm btn-danger", 
+                        data: { confirm: "本当に削除しますか？" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <p>まだTODOがありません。</p>
+    <%= link_to "最初のTODOを作成", new_todo_path, class: "btn btn-primary" %>
+  </div>
+<% end %>
